@@ -23,6 +23,8 @@ public class Protocolo {
 		
 		if (limpio.equals(".") || limpio.contains("..") || limpio.contains("/") || limpio.contains("\\")) return false;
 		
+		if (nombre.contains("\n") || nombre.contains("\r")) return false;
+		
 		if (limpio.endsWith(".tmp")) return false;
         
         return true;

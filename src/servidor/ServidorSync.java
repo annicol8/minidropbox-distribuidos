@@ -15,7 +15,6 @@ public class ServidorSync {
 		try {
 			almacen = new AlmacenServidor(new File(CARPETA));
 		} catch (IOException e1) {
-			// TODO Auto-generated catch block
 			System.err.println("No se pudo inicializar el almacén: ");
 			e1.printStackTrace();
 			return;
@@ -26,7 +25,6 @@ public class ServidorSync {
 		// un hilo por cliente conectado
 		ExecutorService pool = Executors.newCachedThreadPool();
 		try (ServerSocket ss = new ServerSocket(Protocolo.PUERTO)) {
-			System.out.println("Servidor escuchando en el puerto " + Protocolo.PUERTO);
 			while (true) {
 				try {
 					Socket s = ss.accept();

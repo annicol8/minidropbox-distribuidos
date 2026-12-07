@@ -18,7 +18,6 @@ public class AtenderCliente implements Runnable{
 
 	@Override
 	public void run() {
-		// TODO Auto-generated method stub
 		try (Socket s = socket;
 			DataInputStream in = new DataInputStream(new BufferedInputStream(s.getInputStream()));
 	        DataOutputStream out = new DataOutputStream(new BufferedOutputStream(s.getOutputStream())) ) 
