@@ -1,25 +1,32 @@
 package servidor;
 
 import java.io.*;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import compartido.*;
+import xml.InventarioXml;
 
 
 public class AlmacenServidor {
 	
 	private final File carpeta;
 	private final Map<String, InfoFichero> indice = new ConcurrentHashMap<>();
+	private final File xmlEstado;
 	//indice en memoria para consultar los fichero que hay más rapidamente
 	private final Object lock = new Object();
 	
-	public AlmacenServidor(File carpeta) throws IOException {
+	public AlmacenServidor(File carpeta, File xmlEstado) throws IOException {
 		this.carpeta = carpeta;
+		this.xmlEstado = xmlEstado;
 		if (!carpeta.exists()) {
 			carpeta.mkdirs();
 		}
 		borrarTemporales();
-		indice.putAll(Escaner.escanearCarpeta(carpeta)); 
+		cargarIndice();
+		guardarXml();
 	}
 	
 	private void borrarTemporales() {
@@ -79,8 +86,56 @@ public class AlmacenServidor {
             }
 			
 			indice.put(nombre, new InfoFichero(nombre, tam, fecha, hash));
+			guardarXml();
 		}
 		return true;
+	}
+	
+	private void cargarIndice() throws IOException{
+		Map<String, InfoFichero> guardado = new HashMap<>();
+		try {
+			for (InfoFichero info: InventarioXml.leerDesdeArchivo(xmlEstado)) {
+				guardado.put(info.getNombre(), info);
+			}
+		}catch(IOException e) {
+			System.err.println("No se puede leer el xml: "+ e.getMessage());
+		}
+		
+		File[] ficheros = carpeta.listFiles();
+		if(ficheros == null) {
+			throw new IOException("No se pudo leer la carpeta: "+carpeta);
+		}
+		
+		int reutilizados = 0;
+		for (File f : ficheros) {
+			if (!f.isFile() || !Protocolo.esNombreValido(f.getName())) {
+				continue;
+			}
+			
+			InfoFichero previo = guardado.get(f.getName());
+			if (previo != null && previo.getTamano() == f.length() && previo.getFecha() == f.lastModified() && previo.getHash() != null && !previo.getHash().isEmpty()) {
+				indice.put(f.getName(), previo);
+				reutilizados++;
+
+			} else {
+				indice.put(f.getName(), new InfoFichero(f.getName(), f.length(), f.lastModified(), Hash.sha256(f)));
+			}
+		}
+		System.out.println("Índice: " + reutilizados + " ficheros recuperados del XML, " + (indice.size() - reutilizados) + " con hash recalculado");
+	}
+	
+	private void guardarXml() {
+		File tmp = new File(xmlEstado.getPath()+ ".tmp");
+		try {
+			InventarioXml.guardarEnArchivo(new ArrayList<>(indice.values()), tmp);
+			try {
+				Files.move(tmp.toPath(), xmlEstado.toPath(), StandardCopyOption.ATOMIC_MOVE);
+			}catch (AtomicMoveNotSupportedException e) {
+				Files.move(tmp.toPath(), xmlEstado.toPath(), StandardCopyOption.REPLACE_EXISTING);
+			}
+		}catch (IOException e) {
+			System.err.println("No se pudo guardar " + xmlEstado.getName() + ": " + e.getMessage());
+		}
 	}
 	
  }
