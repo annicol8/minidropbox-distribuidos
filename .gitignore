@@ -1,1 +1,12 @@
 /bin/
+
+#Datos generados por el servidor al ejecutarse
+/servidor_datos/
+/servidor_estado.xml
+/servidor_estado.xml.tmp
+
+#Temporales de subida/descarga
+*.tmp
+
+# Capetas locales de prueba de los clientes
+/carpetaPruebas/
