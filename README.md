@@ -16,4 +16,4 @@ Permite mantener sincronizados ficheros entre varios clientes y un servidor cent
 - `LIST` -> `OK` + número de ficheros + datos de cada fichero
 - `PUT <nombre> <fecha>` -> `OK` + envío de tamaño y bytes del fichero -> `OK` (o `ERROR`)
 - `GET <nombre>` -> `OK` + fecha + recepción de tamaño y bytes del fichero (o `ERROR`)
-- `BYE` -> cierre de conexión
+- `SALIR` -> cierre de conexión
