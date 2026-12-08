@@ -1,19 +1,19 @@
-# minidropbox-distribuidos - Ana Nicolás y Julia Sáenz
+# minidropbox-distribuidos — Ana Nicolás y Julia Sáenz
 
-SISTEMA DE SINCRONIZACIÓN DE FICHEROS EN RED
+Sistema cliente-servidor en Java para sincronizar una carpeta local de cada cliente con una carpeta central en el servidor mediante sockets TCP, concurrencia, hashes SHA-256 y persistencia en XML con DOM.
 
 ## Descripción
-Sistema cliente-servidor en Java que permite tener sincronizada una carpeta local entre varios clientes y un servidor central. Hacemos uso de sockets TCP, flujo de datos binarios, concurrencia con pool de hilos...
+Permite mantener sincronizados ficheros entre varios clientes y un servidor central. El servidor acepta conexiones TCP y atiende a cada cliente en un hilo de un pool. Para evitar transferencias innecesarias, cada fichero se identifica con su hash SHA-256 y su fecha de última modificación; si existe en ambos lados con distinto contenido, gana la versión más reciente. El cliente permite ejecutar comandos por consola y también sincroniza automáticamente cada 15 segundos. Además, el servidor guarda y reutiliza su inventario en un archivo XML (`servidor_estado.xml`) mediante DOM para no recalcular hashes al arrancar si el fichero no ha cambiado.
 
-## Estructura del proyecto 
-- 'compartido': clases comunes, definición del protocolo de red, transferencia de bloques.
--'servidor': Servidor concurrente, gestión del almacenamiento e índice seguro en memoria 
-* 'cliente': Aplicación de consola para interactuar con el servidor y sincronizar ficheros.
+## Estructura del proyecto
+- `compartido`: clases comunes (`Protocolo`, `Transferencia`, `Escaner`, `InfoFichero`, `Hash`) para las reglas del protocolo, envío/recepción de líneas y bytes, escaneo de carpetas y cálculo de hashes.
+- `servidor`: servidor concurrente (`ServidorSync`, `AtenderCliente`, `AlmacenServidor`) que gestiona las sesiones, los ficheros temporales y el índice en memoria.
+- `cliente`: aplicación de consola (`ClienteSync`, `Sincronizador`, `Planificador`) para interactuar con el servidor, comparar inventarios y lanzar sincronizaciones manuales o periódicas.
+- `xml`: utilidad de persistencia (`InventarioXml`) con DOM para leer y escribir el estado del inventario en XML.
 
-
-## Protoclo de comunicación (TCP)
-* `HELLO <usuario>` -> `OK`
-* `LIST` -> `OK` + lista de ficheros en el servidor
-* `PUT <nombre> <fecha>` -> `OK` + envío de bytes -> `OK`
-* `GET <nombre>` -> `OK` + recepción de bytes
-* `BYE` -> Cierre de conexión
+## Protocolo de comunicación (TCP)
+- `HELLO <usuario>` -> `OK` (o `ERROR` con motivo)
+- `LIST` -> `OK` + número de ficheros + datos de cada fichero
+- `PUT <nombre> <fecha>` -> `OK` + envío de tamaño y bytes del fichero -> `OK` (o `ERROR`)
+- `GET <nombre>` -> `OK` + fecha + recepción de tamaño y bytes del fichero (o `ERROR`)
+- `BYE` -> cierre de conexión
