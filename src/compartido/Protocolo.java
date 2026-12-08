@@ -1,7 +1,7 @@
 package compartido;
 
 public class Protocolo {
-	public static final int PUERTO = 8777;
+	public static final int PUERTO = 8767;
 	
 	public static final String HELLO = "HELLO";
 	public static final String LIST = "LIST";

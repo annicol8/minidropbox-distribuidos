@@ -26,7 +26,7 @@ import compartido.InfoFichero;
 public class InventarioXml {
 
 	private InventarioXml() { }
-	public static void guardarEnArchivo(List<InfoFichero> ficheros, File destino) {
+	public static void guardarEnArchivo(List<InfoFichero> ficheros, File destino) throws IOException {
 		try {
 			DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
 			DocumentBuilder db = dbf.newDocumentBuilder();
@@ -65,16 +65,11 @@ public class InventarioXml {
 			StreamResult result = new StreamResult(destino);
 			t.transform(source, result);
 			
-		} catch (ParserConfigurationException e) {
+		} catch (ParserConfigurationException | TransformerException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
-		} catch (TransformerConfigurationException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		} catch (TransformerException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
+			throw new IOException("Error al guardar el XML de inventario", e);
+		} 
 		
 	}
 	

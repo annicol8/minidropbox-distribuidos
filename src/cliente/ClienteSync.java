@@ -157,7 +157,7 @@ public class ClienteSync {
 
 			cliente = new ClienteSync(host, usuario, new File(carpeta));
 			Sincronizador sincronizador = new Sincronizador(cliente);
-			planificador = new Planificador(sincronizador, 15);
+			planificador = new Planificador(sincronizador, 100);
 			planificador.iniciar();
 			System.out.println("Conectado. Comandos: list | put <fichero> | get <fichero> | sync | salir");
 

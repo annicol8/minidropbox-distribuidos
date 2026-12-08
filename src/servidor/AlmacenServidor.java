@@ -15,7 +15,6 @@ public class AlmacenServidor {
 	private final File carpeta;
 	private final Map<String, InfoFichero> indice = new ConcurrentHashMap<>();
 	private final File xmlEstado;
-	//indice en memoria para consultar los fichero que hay más rapidamente
 	private final Object lock = new Object();
 	
 	public AlmacenServidor(File carpeta, File xmlEstado) throws IOException {
@@ -45,11 +44,21 @@ public class AlmacenServidor {
 	} 
 	
 	public List<InfoFichero> listar() {
-		return new ArrayList<>(indice.values());
+		synchronized (lock){
+			try {
+				cargarIndice();
+				guardarXml();
+			} catch (IOException e) {
+				System.err.println("No se pudo refrescar el almacén: " + e.getMessage());
+			}
+			return new ArrayList<>(indice.values());
+		}
 	}
 	
 	public InfoFichero obtener(String nombre) {
-		return indice.get(nombre);
+		synchronized (lock) {	
+			return indice.get(nombre);
+		}
 	}
 	
 	public File getFichero(String nombre) {
@@ -106,6 +115,7 @@ public class AlmacenServidor {
 			throw new IOException("No se pudo leer la carpeta: "+carpeta);
 		}
 		
+		indice.clear();
 		int reutilizados = 0;
 		for (File f : ficheros) {
 			if (!f.isFile() || !Protocolo.esNombreValido(f.getName())) {
@@ -135,6 +145,10 @@ public class AlmacenServidor {
 			}
 		}catch (IOException e) {
 			System.err.println("No se pudo guardar " + xmlEstado.getName() + ": " + e.getMessage());
+		} finally {
+			if (tmp.exists()) {
+				tmp.delete();
+			}
 		}
 	}
 	

@@ -2,8 +2,6 @@ package cliente;
 
 import compartido.Escaner;
 import compartido.InfoFichero;
-import compartido.Protocolo;
-import compartido.Transferencia;
 
 import java.io.IOException;
 import java.util.HashMap;

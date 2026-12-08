@@ -2,7 +2,7 @@ package servidor;
 
 import compartido.*;
 import java.io.*;
-import java.net.Socket;
+import java.net.*;
 import java.util.List;
 
 public class AtenderCliente implements Runnable{
@@ -104,6 +104,12 @@ public class AtenderCliente implements Runnable{
 	                     continue;
 	        		}
 	        		
+	        		File f = almacen.getFichero(nombre);
+	        		if (!f.isFile()) {
+	        			enviarError(out, "El fichero no existe en el servidor: " + nombre);
+	        			continue;
+	        		}
+	        		
 	        		Transferencia.escribirLinea(out, Protocolo.OK);
 	                Transferencia.escribirLinea(out, Long.toString(info.getFecha()));
 	                Transferencia.enviarFichero(almacen.getFichero(nombre), out);
@@ -118,8 +124,8 @@ public class AtenderCliente implements Runnable{
 	        }
 	        System.out.println("[" + usuario + "] se ha desconectado");
 	        
-		} catch(EOFException e) {
-			System.out.println("[" + usuario + "] cerró la conexión sin bye." );
+		} catch(EOFException | SocketException e) {
+			System.out.println("[" + usuario + "] se desconectó de forma inesperada." );
 		} catch (IOException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
